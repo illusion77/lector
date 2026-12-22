@@ -22,7 +22,7 @@ Lector is a browser extension for Chrome and for Safari on iPhone and iPad. It p
 - **Starts where you are.** It begins at the first sentence on screen, at your text selection, or at the sentence you ⌥-click.
 - **Reads the article, not the furniture.** Navigation, sidebars, infoboxes, captions, photo credits, footnote marks and code blocks are skipped. Text inside shadow DOM is read too.
 - **Instant next and previous.** The sentence you're about to hear is generated first, the next few are prepared in advance, and recent ones are kept, so skipping is immediate.
-- **25 English voices** (American and British), speed from 0.5× to 2.5× with pitch preserved, and an option to pause after each sentence.
+- **30 English voices** (American and British), speed from 0.5× to 2.5× with pitch preserved, and an option to pause after each sentence.
 - **Made for both platforms.** On a Mac: keyboard shortcuts, media keys and AirPods controls. On iPhone: large touch targets, select-to-start, and Lock Screen controls.
 
 ## Install

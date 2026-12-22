@@ -778,8 +778,7 @@ function renderSpeed() {
 /* -------------------------------------------------------------- voices */
 
 function voiceName(id: string) {
-  if (id === 'default') return 'Default';
-  return engine.voices.find((v) => v.id === id)?.name ?? 'Default';
+  return engine.voices.find((v) => v.id === id)?.name ?? '';
 }
 
 function renderVoices() {
@@ -805,7 +804,6 @@ function renderVoices() {
     g.textContent = title;
     return g;
   };
-  list.append(row('default', 'Default', 'Phonon', 'The model’s own voice'));
   const describe = (v: VoiceInfo) => [v.gender ? v.gender[0].toUpperCase() + v.gender.slice(1) : '', v.age ?? ''].filter(Boolean).join(' · ');
   for (const [accent, title] of [
     ['US', 'American'],
@@ -842,9 +840,7 @@ function chooseVoice(id: string) {
   currentClip = null;
   wanted();
   previewing = true;
-  const name = voiceName(id);
-  const line = id === 'default' ? 'This is the default voice.' : `Hi, I'm ${name}.`;
-  engine.clip(line, id).then(
+  engine.clip(`Hi, I'm ${voiceName(id)}.`, id).then(
     (clip) => {
       if (!previewing || settings.voice !== id) return;
       audio.src = clip.url;

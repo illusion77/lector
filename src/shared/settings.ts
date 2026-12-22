@@ -1,7 +1,7 @@
 import { ext } from './ext';
 
 export type Settings = {
-  /** Voice id from voices.json, or 'default' for the model's own voice. */
+  /** Voice id from voices.json. */
   voice: string;
   /** Playback speed, 0.5 to 2.5. */
   rate: number;
@@ -14,7 +14,7 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  voice: 'default',
+  voice: 'bXwrkHhURL1VFJdG', // Hadley
   rate: 1,
   englishOnly: true,
   stepMode: false,
@@ -27,10 +27,16 @@ export const MAX_RATE = 2.5;
 
 const KEY = 'settings';
 
+function fill(stored?: Partial<Settings>): Settings {
+  const s = { ...DEFAULTS, ...stored };
+  if (s.voice === 'default') s.voice = DEFAULTS.voice; // the model's own voice, a choice in earlier versions
+  return s;
+}
+
 export async function loadSettings(): Promise<Settings> {
   try {
     const got = await ext.storage.local.get(KEY);
-    return { ...DEFAULTS, ...((got?.[KEY] as Partial<Settings>) ?? {}) };
+    return fill(got?.[KEY] as Partial<Settings>);
   } catch {
     return { ...DEFAULTS };
   }
@@ -47,7 +53,7 @@ export async function saveSettings(settings: Settings) {
 export function onSettingsChange(cb: (s: Settings) => void) {
   try {
     ext.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[KEY]) cb({ ...DEFAULTS, ...(changes[KEY].newValue as Partial<Settings>) });
+      if (area === 'local' && changes[KEY]) cb(fill(changes[KEY].newValue as Partial<Settings>));
     });
   } catch {
     /* no storage events */

@@ -10,6 +10,7 @@
  */
 import { PhononTTS, encodeWav } from 'phonon-tts';
 import { dlog } from '../shared/debug';
+import { DEFAULTS } from '../shared/settings';
 
 export type Clip = { url: string; duration: number };
 
@@ -87,6 +88,7 @@ export class Engine {
   voices: VoiceInfo[] = [];
   status: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
   error = '';
+  private catalog: Promise<VoiceInfo[]> | null = null;
   private tts: Promise<PhononTTS> | null = null;
   private jobs = new Map<string, Job>();
   /** Keys in the order they're wanted. */
@@ -102,14 +104,12 @@ export class Engine {
 
   constructor(private base: string) {}
 
-  async loadVoices(): Promise<VoiceInfo[]> {
-    try {
-      const list = (await (await fetch(`${this.base}voices.json`)).json()) as VoiceInfo[];
-      this.voices = list;
-    } catch {
-      this.voices = [];
-    }
-    return this.voices;
+  loadVoices(): Promise<VoiceInfo[]> {
+    this.catalog ??= fetch(`${this.base}voices.json`)
+      .then((res) => res.json())
+      .catch(() => [])
+      .then((list: VoiceInfo[]) => (this.voices = list));
+    return this.catalog;
   }
 
   load(): Promise<PhononTTS> {
@@ -118,22 +118,22 @@ export class Engine {
     this.status = 'loading';
     this.onStatus?.();
     const t0 = performance.now();
-    const voices: Record<string, string> = { default: `${this.base}default-voice.safetensors` };
-    for (const v of this.voices) voices[v.id] = `${this.base}${v.file}`;
-    const loading = PhononTTS.load({
-      lang: 'en',
-      quant: 'q8',
-      cache: false,
-      device: 'cpu',
-      threads: 1,
-      model: {
-        weights: { q8: `${this.base}model.q8.gguf` },
-        tokenizer: `${this.base}tokenizer.json`,
-        config: `${this.base}config.json`,
-        voices,
-        defaultVoice: 'default',
-      },
-    });
+    const loading = this.loadVoices().then((voices) =>
+      PhononTTS.load({
+        lang: 'en',
+        quant: 'q8',
+        cache: false,
+        device: 'cpu',
+        threads: 1,
+        model: {
+          weights: { q8: `${this.base}model.q8.gguf` },
+          tokenizer: `${this.base}tokenizer.json`,
+          config: `${this.base}config.json`,
+          voices: Object.fromEntries(voices.map((v) => [v.id, `${this.base}${v.file}`])),
+          defaultVoice: DEFAULTS.voice,
+        },
+      }),
+    );
     let timer = 0;
     const timeout = new Promise<never>((_, reject) => {
       timer = window.setTimeout(() => {

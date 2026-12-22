@@ -16,9 +16,9 @@ const OUT = path.join(ROOT, 'vendor', 'model');
 const MODEL_REPO = 'gradium/phonon-31m-en';
 const MODEL_REV = '92741c5b07d085ff840e26fea8ce43110b87852f';
 const VOICES_REPO = 'gradium/phonon-voices';
-const VOICES_REV = '0ee17205f254b5abc43b266c8a0f215565c352f7';
+const VOICES_REV = '48cc4f312168a83651a71485b58640f09ad4bc36';
 
-const MODEL_FILES = ['config.json', 'tokenizer.json', 'model.q8.gguf', 'default-voice.safetensors'];
+const MODEL_FILES = ['config.json', 'tokenizer.json', 'model.q8.gguf'];
 
 const hub = (repo, rev, file) => `https://huggingface.co/${repo}/resolve/${rev}/${file}`;
 
