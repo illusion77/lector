@@ -1,5 +1,5 @@
 /**
- * The neural voice: Phonon 31m running in a worker, with a small scheduler on top so the
+ * The neural voice: Phonon 13.3m running in a worker, with a small scheduler on top so the
  * sentence about to be heard is always generated first and work nobody needs any more is
  * cancelled. Finished sentences are kept as WAV blob URLs for instant replay.
  *

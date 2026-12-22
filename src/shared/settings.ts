@@ -14,7 +14,7 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  voice: 'bXwrkHhURL1VFJdG', // Hadley
+  voice: '4SZHfMpw-p46Ywgs', // Harper
   rate: 1,
   englishOnly: true,
   stepMode: false,

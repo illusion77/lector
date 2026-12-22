@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const watch = process.argv.includes('--watch');
 const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
 
-const RUNTIME = ['index.js', 'worker.js', 'fetch.js', 'hub.js', 'wav.js', 'threads.js', 'device.js', 'simd.js', 'gpu', 'wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'THIRD_PARTY_LICENSES.md'];
+const RUNTIME = ['index.js', 'client.js', 'stt.js', 'worker.js', 'fetch.js', 'hub.js', 'wav.js', 'threads.js', 'device.js', 'simd.js', 'gpu', 'wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'THIRD_PARTY_LICENSES.md'];
 const ICON_SIZES = [16, 32, 48, 96, 128, 256];
 
 function manifest(target) {

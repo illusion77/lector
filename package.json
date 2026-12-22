@@ -14,7 +14,7 @@
     "ios": "open safari/Lector/Lector.xcodeproj"
   },
   "dependencies": {
-    "phonon-tts": "0.7.1"
+    "phonon-tts": "0.10.0"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.7",

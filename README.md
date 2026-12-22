@@ -2,7 +2,7 @@
 
 Read any web page aloud, one sentence at a time, with a natural voice that runs entirely on your device.
 
-Lector is a browser extension for Chrome and for Safari on iPhone and iPad. It puts a small player at the bottom of the page with **previous sentence · play/pause · next sentence**, highlights the sentence being read, and keeps it in view as it goes. The voice is [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en), a neural text-to-speech model compiled to WebAssembly: no server, no API key, and nothing you read leaves your device.
+Lector is a browser extension for Chrome and for Safari on iPhone and iPad. It puts a small player at the bottom of the page with **previous sentence · play/pause · next sentence**, highlights the sentence being read, and keeps it in view as it goes. The voice is [Phonon 13.3M](https://huggingface.co/gradium/phonon-13.3m-en), a neural text-to-speech model compiled to WebAssembly: no server, no API key, and nothing you read leaves your device.
 
 <p align="center">
   <img src="docs/desktop.png" alt="Lector reading a bilingual page in Chrome, with the current English sentence highlighted" width="720">
@@ -27,7 +27,7 @@ Lector is a browser extension for Chrome and for Safari on iPhone and iPad. It p
 
 ## Install
 
-You build Lector from source; both builds need the voice model, which is downloaded from Hugging Face (about 70 MB).
+You build Lector from source; both builds need the voice model, which is downloaded from Hugging Face (about 30 MB). It's free for non-commercial use, and Hugging Face asks you to accept its terms first: open [its page](https://huggingface.co/gradium/phonon-13.3m-en), accept, then sign in with `hf auth login` or set `HF_TOKEN`.
 
 ```sh
 git clone https://github.com/illusion77/lector.git
@@ -104,7 +104,7 @@ safari/                 the Xcode project for the iOS app that carries the Safar
 
 - **Text model.** The content script walks the page in rendering order, through open shadow roots and slots, and skips hidden text and page chrome. Text is grouped into runs that share a block box. Each run is split into sentences with `Intl.Segmenter`, plus fixes for titles and initials (“Mr.”, “J. K.”), passages that switch between English and CJK without punctuation, and overlong sentences. Every sentence maps back to a DOM `Range`, so it can be highlighted and scrolled to. The model is rebuilt when the page changes.
 - **Player.** The player is an extension page shown in an iframe. Audio and the WebAssembly model run in the extension's origin, unaffected by the page's security policy, and a tap on the player counts as the user gesture iOS requires before it plays sound.
-- **Voice.** [phonon-tts](https://www.npmjs.com/package/phonon-tts) runs the model in a Web Worker, about 5–8× faster than real time on one CPU core. Each sentence becomes a short WAV clip with its silent edges trimmed. It plays through an `<audio>` element, so speed changes keep the pitch and Media Session controls work.
+- **Voice.** [phonon-tts](https://www.npmjs.com/package/phonon-tts) runs the model in a Web Worker, over 20× faster than real time on one CPU core of a Mac. Each sentence becomes a short WAV clip with its silent edges trimmed. It plays through an `<audio>` element, so speed changes keep the pitch and Media Session controls work.
 - **Frames.** Some sites show the article in an iframe, next to a list of chapters in the top page. The content script runs in every frame, and a reading session lives entirely in the frame that holds the text: its highlight, scrolling and player.
   - The toolbar button and <kbd>⌥K</kbd> go to the top frame. If an iframe fills most of the window at its centre, the top frame hands them to that frame over `postMessage`, which works across origins.
   - A frame with nothing to read, like a video player, declines, and the top page is read instead.
@@ -131,6 +131,6 @@ To read logs from an iPhone or the iOS Simulator, start a server that accepts PO
 
 ## Credits and license
 
-- Voice model: [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) and [Phonon voices](https://huggingface.co/gradium/phonon-voices) by Gradium, under the Apache License 2.0.
+- Voice model: [Phonon 13.3M](https://huggingface.co/gradium/phonon-13.3m-en) by Gradium, under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): a build that contains it can't be used commercially. [Phonon voices](https://huggingface.co/gradium/phonon-voices), also by Gradium, are under the Apache License 2.0.
 - Runtime: [phonon-tts](https://github.com/gradium-ai/xn-ptts), under MIT or Apache-2.0. Its third-party notices ship in `vendor/phonon-tts/THIRD_PARTY_LICENSES.md` in each build.
 - Lector is released under the [MIT License](LICENSE).

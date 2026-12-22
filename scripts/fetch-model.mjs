@@ -1,4 +1,6 @@
-// Downloads the Phonon 31m checkpoint and the English voices into vendor/model/.
+// Downloads the Phonon 13.3m checkpoint and the English voices into vendor/model/.
+// The checkpoint is gated: accept its terms on huggingface.co/gradium/phonon-13.3m-en, then
+// run `hf auth login` or set HF_TOKEN.
 // Everything is pinned to a commit, so a build is reproducible and the files never
 // change under the extension. LFS files are checked against the Hub's sha256.
 //
@@ -7,23 +9,29 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'vendor', 'model');
 
-const MODEL_REPO = 'gradium/phonon-31m-en';
-const MODEL_REV = '92741c5b07d085ff840e26fea8ce43110b87852f';
+const MODEL_REPO = 'gradium/phonon-13.3m-en';
+const MODEL_REV = '69ad221909af44d07c33103d381fa853b632d3d7';
 const VOICES_REPO = 'gradium/phonon-voices';
 const VOICES_REV = '48cc4f312168a83651a71485b58640f09ad4bc36';
 
 const MODEL_FILES = ['config.json', 'tokenizer.json', 'model.q8.gguf'];
 
+const token =
+  process.env.HF_TOKEN ||
+  (await readFile(path.join(process.env.HF_HOME || path.join(homedir(), '.cache', 'huggingface'), 'token'), 'utf8').catch(() => '')).trim();
+const headers = token ? { authorization: `Bearer ${token}` } : {};
+
 const hub = (repo, rev, file) => `https://huggingface.co/${repo}/resolve/${rev}/${file}`;
 
 async function tree(repo, rev, dir = '') {
-  const res = await fetch(`https://huggingface.co/api/models/${repo}/tree/${rev}/${dir}`);
+  const res = await fetch(`https://huggingface.co/api/models/${repo}/tree/${rev}/${dir}`, { headers }); // (signed out, a gated repo's hashes are masked)
   if (!res.ok) throw new Error(`${repo}: listing failed (${res.status})`);
   const files = await res.json();
   return new Map(files.map((f) => [f.path, f.lfs?.oid ?? null]));
@@ -34,7 +42,10 @@ async function download(url, dest, sha256) {
     const have = createHash('sha256').update(await readFile(dest)).digest('hex');
     if (have === sha256) return false;
   }
-  const res = await fetch(url);
+  const res = await fetch(url, { headers });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error(`${url}: ${res.status}\nAccept the terms at https://huggingface.co/${MODEL_REPO}, then run \`hf auth login\`.`);
+  }
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   const bytes = Buffer.from(await res.arrayBuffer());
   if (sha256) {
