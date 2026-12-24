@@ -5,3 +5,4 @@ vendor/
 xcuserdata/
 *.xcuserstate
 build/
+.env

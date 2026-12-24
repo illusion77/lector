@@ -43,6 +43,8 @@ npm run build
 2. Click **Load unpacked** and choose `dist/chrome`.
 3. Pin Lector to the toolbar.
 
+To load it from a folder outside the repo, put `LECTOR_CHROME_DIR=/path/to/folder` in `.env`; every Chrome build is copied there.
+
 ### iPhone and iPad (Safari)
 
 You need a Mac with Xcode and an Apple developer account; a free account works.

@@ -4,14 +4,19 @@
 //   npm run watch            rebuild on change
 //
 // The voice model is copied in from vendor/model (npm run fetch-model).
+//
+// LECTOR_CHROME_DIR, from the environment or .env, is a folder that gets a copy of every Chrome
+// build: Chrome can load the extension from there, outside the repo.
 
 import { context } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+if (existsSync(path.join(ROOT, '.env'))) process.loadEnvFile(path.join(ROOT, '.env'));
 const watch = process.argv.includes('--watch');
 const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
 
@@ -54,6 +59,24 @@ const phononExternal = {
   },
 };
 
+/** Copies the Chrome build to LECTOR_CHROME_DIR, writing only the files that changed. */
+function copyOut() {
+  const to = process.env.LECTOR_CHROME_DIR;
+  if (!to) return;
+  execFileSync('rsync', ['-rc', '--delete', `${path.join(ROOT, 'dist/chrome')}/`, `${to}/`], { stdio: 'inherit' });
+  console.log(`copied to ${to}`);
+}
+
+/** In watch mode, copies again after every rebuild. */
+const copyOnRebuild = {
+  name: 'copy-on-rebuild',
+  setup(build) {
+    build.onEnd((result) => {
+      if (!result.errors.length) copyOut();
+    });
+  },
+};
+
 async function assets(out) {
   await mkdir(out, { recursive: true });
   for (const f of ['player.html', 'player.css']) await cp(path.join(ROOT, 'src/player', f), path.join(out, f));
@@ -73,8 +96,10 @@ async function buildTarget(target) {
   if (!watch) await rm(out, { recursive: true, force: true });
   await assets(out);
   await writeFile(path.join(out, 'manifest.json'), JSON.stringify(manifest(target), null, 2) + '\n');
+  const copies = watch && target === 'chrome' ? [copyOnRebuild] : [];
   const common = {
     bundle: true,
+    plugins: copies,
     target: ['chrome116', 'safari17'],
     logLevel: 'warning',
     legalComments: 'none',
@@ -87,7 +112,7 @@ async function buildTarget(target) {
   const contexts = await Promise.all([
     context({ ...common, entryPoints: [path.join(ROOT, 'src/background.ts')], outfile: path.join(out, 'background.js'), format: 'iife' }),
     context({ ...common, entryPoints: [path.join(ROOT, 'src/content/main.ts')], outfile: path.join(out, 'content.js'), format: 'iife' }),
-    context({ ...common, entryPoints: [path.join(ROOT, 'src/player/player.ts')], outfile: path.join(out, 'player.js'), format: 'esm', plugins: [phononExternal] }),
+    context({ ...common, entryPoints: [path.join(ROOT, 'src/player/player.ts')], outfile: path.join(out, 'player.js'), format: 'esm', plugins: [phononExternal, ...copies] }),
   ]);
   if (watch) {
     await Promise.all(contexts.map((c) => c.watch()));
@@ -99,5 +124,6 @@ async function buildTarget(target) {
 }
 
 await buildTarget('chrome');
+if (!watch) copyOut();
 await buildTarget('safari');
 if (watch) console.log('watching for changes…');
